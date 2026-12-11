@@ -3,318 +3,788 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BriefReady — Pre-Build Clarity Check | SoloBrief</title>
+  <title>BriefReady — Pre-Build Clarity Gate | SoloBrief</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: '#fafaf9',
+            ink: '#18181b',
+            olive: '#4d6346',
+            terracotta: '#c2593f',
+            mustard: '#d97706'
+          }
+        }
+      }
+    };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-base: #0f1115;
-      --bg-card: #161920;
-      --bg-elevated: #1d212b;
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --text-primary: #f4f4f5;
-      --text-secondary: #a1a1aa;
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * { box-sizing: border-box; }
-
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 40px 40px;
-      min-height: 100vh;
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
     }
 
     .font-mono-code {
       font-family: 'JetBrains Mono', monospace;
     }
 
-    .glass-panel {
-      background: rgba(22, 25, 32, 0.92);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    .paper-card {
+      background: #ffffff;
+      border: 1px solid #e7e5e4;
+      box-shadow: 0 2px 10px rgba(24, 24, 27, 0.03);
+    }
+
+    .dark .paper-card {
+      background: #18181b;
+      border-color: #27272a;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
 
     .status-confirmed {
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: #eef5ec;
+      color: #2f4b29;
+      border: 1px solid #bfd6ba;
+    }
+
+    .dark .status-confirmed {
+      background: rgba(77, 99, 70, 0.25);
+      color: #a7cbb7;
+      border-color: rgba(77, 99, 70, 0.5);
     }
 
     .status-unclear {
-      background: rgba(245, 158, 11, 0.14);
+      background: #fef6e7;
+      color: #9a5b08;
+      border: 1px solid #f5d699;
+    }
+
+    .dark .status-unclear {
+      background: rgba(217, 119, 6, 0.2);
       color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-color: rgba(217, 119, 6, 0.45);
     }
 
     .status-missing {
-      background: rgba(244, 63, 94, 0.14);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: #fdf0ec;
+      color: #9a3822;
+      border: 1px solid #f2c2b5;
+    }
+
+    .dark .status-missing {
+      background: rgba(194, 89, 63, 0.22);
+      color: #fca5a5;
+      border-color: rgba(194, 89, 63, 0.45);
     }
 
     .highlight-flag {
-      background: rgba(245, 158, 11, 0.24);
-      border-bottom: 2px solid #f59e0b;
-      color: #fef3c7;
+      background: #fde68a;
+      border-bottom: 2px solid #c2593f;
+      color: #451a03;
       padding: 1px 4px;
-      border-radius: 3px;
+      border-radius: 4px;
       cursor: help;
     }
 
+    .dark .highlight-flag {
+      background: rgba(217, 119, 6, 0.35);
+      border-bottom-color: #f87171;
+      color: #fef3c7;
+    }
+
     .editable-cell {
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      border-bottom: 1px dashed #a8a29e;
       transition: all 0.15s ease;
     }
 
     .editable-cell:hover, .editable-cell:focus {
-      background: rgba(255, 255, 255, 0.06);
-      border-bottom-color: #ffffff;
+      background: rgba(217, 119, 6, 0.1);
+      border-bottom-color: #18181b;
       outline: none;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f1115; }
-    ::-webkit-scrollbar-thumb { background: #2e3440; border-radius: 3px; }
+    .dark .editable-cell:hover, .dark .editable-cell:focus {
+      border-bottom-color: #fafaf9;
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-white selection:text-black">
+<body class="bg-paper text-ink dark:bg-zinc-950 dark:text-zinc-100 antialiased min-h-screen transition-colors">
 
   <!-- Top Navigation Header -->
-  <header class="border-b border-white/10 bg-[#0f1115]/90 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold font-mono-code text-sm tracking-tighter">
+  <header class="sticky top-0 z-30 bg-paper/95 dark:bg-zinc-950/95 backdrop-blur border-b border-stone-200 dark:border-zinc-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <button onclick="switchPage('overview')" class="flex items-center gap-3 text-left">
+        <div class="w-9 h-9 rounded-xl bg-olive text-white flex items-center justify-center font-mono-code font-semibold text-sm">
           BR
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-semibold tracking-tight text-white text-base">BRIEFREADY</span>
-            <span class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-white/10 text-zinc-300 border border-white/15">v1.0 MVP</span>
+            <span class="font-editorial text-lg font-semibold tracking-tight text-stone-900 dark:text-zinc-100">BriefReady</span>
+            <span class="text-[11px] font-mono-code px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border border-stone-200 dark:border-zinc-700">
+              v1.0 • Local
+            </span>
           </div>
-          <p class="text-[11px] text-zinc-400 hidden sm:block">Zero-Assumption Pre-Build Clarity Gate • Team SoloBrief</p>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 hidden sm:block">Pre-Build Clarity Gate • CodeEncoders India 2026</p>
         </div>
-      </div>
+      </button>
 
-      <div class="flex items-center gap-2.5">
-        <span id="engineStatusBadge" class="text-xs font-mono-code px-2.5 py-1.5 rounded-md bg-zinc-900 border border-white/10 text-zinc-300 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-400" id="engineDot"></span>
+      <div class="flex items-center gap-2">
+        <span id="engineStatusBadge" class="text-xs font-mono-code px-3 py-1.5 rounded-full bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 hidden md:flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-mustard" id="engineDot"></span>
           <span id="engineLabel">Local Guardrail Mode</span>
         </span>
-        <button onclick="openApiModal()" class="text-xs font-medium px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/15 text-white border border-white/15 transition">
+        <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-zinc-900 hover:bg-stone-200 dark:hover:bg-zinc-800 border border-stone-200 dark:border-zinc-800 transition">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button onclick="openApiModal()" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 transition">
           Gemini API Key
         </button>
       </div>
     </div>
+
+    <!-- Page Tab Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 pb-3 flex items-center gap-1.5 overflow-x-auto">
+      <button data-nav="overview" onclick="switchPage('overview')" class="nav-btn text-xs font-medium px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">
+        Overview
+      </button>
+      <button data-nav="workspace" onclick="switchPage('workspace')" class="nav-btn text-xs font-medium px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">
+        Clarity Workspace
+      </button>
+      <button data-nav="guardrails" onclick="switchPage('guardrails')" class="nav-btn text-xs font-medium px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">
+        How Guardrails Work
+      </button>
+      <button data-nav="examples" onclick="switchPage('examples')" class="nav-btn text-xs font-medium px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">
+        Examples &amp; Templates
+      </button>
+    </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+  <!-- Main Multi-Page Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
 
-    <!-- Judge Test Presets Bar -->
-    <div class="glass-panel rounded-xl p-3.5 mb-6 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2 text-xs text-zinc-400">
-        <span class="font-mono-code uppercase tracking-wider text-zinc-300 font-semibold">Judge Test Presets:</span>
-        <span class="hidden md:inline">Verify edge-case guardrails with one click</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="loadPreset('vague')" class="text-xs px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-zinc-200 transition">
-          1. Vague Client Chat
-        </button>
-        <button onclick="loadPreset('clear')" class="text-xs px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-zinc-200 transition">
-          2. Clear Project Email
-        </button>
-        <button onclick="loadPreset('flawed')" class="text-xs px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-zinc-200 transition">
-          3. Flawed / Contradictory
-        </button>
-      </div>
-    </div>
+    <!-- PAGE 1: OVERVIEW -->
+    <section id="page-overview" class="page-view space-y-10">
+      <div class="paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="inline-flex items-center gap-2 text-[11px] font-mono-code uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-olive dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+          <span>●</span>
+          <span>PRE-BUILD CLARITY GATE • ZERO HALLUCINATION ZONE</span>
+        </div>
 
-    <!-- Side-by-Side Split Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight text-stone-900 dark:text-zinc-100 max-w-2xl">
+          Stop guessing what clients meant before writing a single line of code.
+        </h1>
 
-      <!-- LEFT PANE: Raw Request Input & Source Highlighting -->
-      <section class="lg:col-span-5 glass-panel rounded-xl p-5 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
+          Vague requests like &ldquo;MAKE IT POP!&rdquo; and &ldquo;ASAP!&rdquo; turn simple builds into endless revisions. BriefReady audits messy chats and emails first—anchoring every fact to a verbatim quote and marking unstated fields <strong>To be confirmed</strong>.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="switchPage('workspace')" class="px-5 py-2.5 rounded-xl bg-olive hover:opacity-95 text-white font-semibold text-sm transition">
+            Open Clarity Workspace →
+          </button>
+          <button onclick="openPresetInWorkspace('vague')" class="px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-800 dark:text-zinc-200 font-medium text-sm border border-stone-200 dark:border-zinc-700 transition">
+            Try Sample Preset
+          </button>
+        </div>
+
+        <!-- Mini Stats Row -->
+        <div class="grid grid-cols-3 gap-4 pt-2 border-t border-stone-100 dark:border-zinc-800 max-w-lg">
           <div>
-            <span class="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400">STEP 01 // SOURCE INPUT</span>
-            <h2 class="text-base font-semibold text-white">Raw Client Request</h2>
+            <div class="text-lg sm:text-xl font-bold text-olive dark:text-emerald-400">100%</div>
+            <div class="text-[11px] text-stone-500 dark:text-zinc-400 leading-snug">Citation-Backed Facts</div>
           </div>
-          <button onclick="clearAll()" class="text-xs text-zinc-400 hover:text-white transition">Clear</button>
-        </div>
-
-        <textarea
-          id="rawInput"
-          rows="8"
-          placeholder="Paste a raw chat, WhatsApp message, or email request here..."
-          class="w-full rounded-lg bg-[#0d0f13] border border-white/15 focus:border-white/40 focus:outline-none p-3.5 text-sm text-zinc-100 placeholder-zinc-500 leading-relaxed resize-y"
-        ></textarea>
-
-        <div id="validationError" class="hidden text-xs text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-lg px-3 py-2"></div>
-
-        <button
-          id="analyzeBtn"
-          onclick="runAnalysis()"
-          class="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-zinc-200 text-black font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg"
-        >
-          <span>Run Pre-Build Clarity Check</span>
-          <span class="font-mono-code text-xs">→</span>
-        </button>
-
-        <!-- Highlighted Source Verification Box -->
-        <div class="border-t border-white/10 pt-4 mt-1">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400">SOURCE CITATION & VAGUE-TERM SCAN</span>
-            <span id="flagCountBadge" class="text-[11px] font-mono-code text-amber-300">0 flags</span>
-          </div>
-          <div id="highlightedSource" class="rounded-lg bg-[#0d0f13] border border-white/10 p-3.5 text-xs text-zinc-300 leading-relaxed min-h-[110px] whitespace-pre-wrap">
-            Paste a request and click "Run Pre-Build Clarity Check" to inspect verbatim source highlights and ambiguous terms.
-          </div>
-        </div>
-      </section>
-
-      <!-- RIGHT PANE: Structured Brief, Deliverables & Client Questions -->
-      <section class="lg:col-span-7 glass-panel rounded-xl p-5 flex flex-col gap-5">
-
-        <!-- Header + Copy Actions -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <span class="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400">STEP 02 // VERIFIED OUTPUT</span>
-            <h2 class="text-base font-semibold text-white">Structured Brief & Guardrail Report</h2>
+            <div class="text-lg sm:text-xl font-bold text-stone-900 dark:text-zinc-100">0</div>
+            <div class="text-[11px] text-stone-500 dark:text-zinc-400 leading-snug">Guessed Requirements</div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="copySection('brief')" class="text-xs px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-zinc-200 transition">
-              Copy Brief
-            </button>
-            <button onclick="copySection('questions')" class="text-xs px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-zinc-200 transition">
-              Copy Questions
-            </button>
-            <button onclick="copySection('markdown')" class="text-xs px-2.5 py-1.5 rounded-md bg-white text-black hover:bg-zinc-200 font-medium transition">
-              Copy Full Markdown
-            </button>
+          <div>
+            <div class="text-lg sm:text-xl font-bold text-terracotta">Dual</div>
+            <div class="text-[11px] text-stone-500 dark:text-zinc-400 leading-snug">Gemini + Local Engine</div>
           </div>
         </div>
 
-        <!-- Summary Metrics Strip -->
-        <div class="grid grid-cols-3 gap-3">
-          <div class="rounded-lg bg-[#0d0f13] border border-white/10 p-3">
-            <div class="text-[11px] font-mono-code text-emerald-400 uppercase">Confirmed</div>
-            <div id="countConfirmed" class="text-xl font-bold text-white mt-0.5">0</div>
+        <!-- Hero Illustration: Developer at Laptop with Vague Bubbles -->
+        <div class="rounded-2xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-3 sm:p-5">
+          <svg viewBox="0 0 560 320" class="w-full h-auto rounded-xl" role="img" aria-label="Illustration of developer with glasses at laptop surrounded by vague client requests and structured output preview">
+            <rect x="0" y="0" width="560" height="320" rx="14" fill="#f8f6f0"/>
+
+            <text x="148" y="88" font-size="20" font-weight="700" fill="#4d6346">?</text>
+            <text x="242" y="42" font-size="24" font-weight="700" fill="#c2593f">?</text>
+            <text x="358" y="84" font-size="18" font-weight="700" fill="#d97706">?</text>
+
+            <path d="M168 96 C156 108, 178 118, 164 130 C152 140, 174 150, 162 162" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+            <path d="M288 108 C302 118, 280 130, 294 142 C304 150, 286 160, 298 170" fill="none" stroke="#c2593f" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Bubbles -->
+            <rect x="96" y="34" width="84" height="34" rx="14" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+            <text x="138" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#c2593f">MAKE IT POP!</text>
+
+            <rect x="54" y="114" width="68" height="30" rx="12" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+            <text x="88" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b">ASAP!</text>
+
+            <rect x="264" y="28" width="104" height="36" rx="14" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+            <text x="316" y="44" text-anchor="middle" font-size="9.5" font-weight="600" fill="#18181b">Can we add</text>
+            <text x="316" y="56" text-anchor="middle" font-size="9.5" font-weight="600" fill="#18181b">5 more pages?</text>
+
+            <rect x="304" y="156" width="108" height="36" rx="14" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+            <text x="358" y="172" text-anchor="middle" font-size="9.5" font-weight="600" fill="#18181b">I&apos;ll know it</text>
+            <text x="358" y="184" text-anchor="middle" font-size="9.5" font-weight="600" fill="#18181b">when I see it</text>
+
+            <!-- Girl at Desk -->
+            <rect x="164" y="192" width="54" height="76" rx="12" fill="#b48464" stroke="#18181b" stroke-width="1.8"/>
+            <circle cx="204" cy="112" r="15" fill="#7c5339" stroke="#18181b" stroke-width="1.8"/>
+            <circle cx="222" cy="134" r="24" fill="#f3c6a5" stroke="#18181b" stroke-width="1.8"/>
+            <circle cx="215" cy="135" r="5.5" fill="none" stroke="#18181b" stroke-width="1.6"/>
+            <circle cx="230" cy="135" r="5.5" fill="none" stroke="#18181b" stroke-width="1.6"/>
+            <path d="M184 168 Q220 156 254 170 L266 252 L172 252 Z" fill="#7c8f5a" stroke="#18181b" stroke-width="1.8"/>
+            <rect x="44" y="250" width="256" height="14" rx="4" fill="#cfa078" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="274,250 326,182 340,187 290,250" fill="#e5e7eb" stroke="#18181b" stroke-width="1.8"/>
+
+            <!-- Right Mini Spec Cards -->
+            <rect x="424" y="54" width="120" height="58" rx="10" fill="#ffffff" stroke="#4d6346" stroke-width="1.8"/>
+            <rect x="434" y="66" width="64" height="7" rx="3.5" fill="#eef5ec"/>
+            <rect x="434" y="80" width="96" height="7" rx="3.5" fill="#e7e5e4"/>
+            <rect x="434" y="94" width="80" height="7" rx="3.5" fill="#e7e5e4"/>
+
+            <rect x="424" y="124" width="120" height="58" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+            <rect x="434" y="136" width="70" height="7" rx="3.5" fill="#fef6e7"/>
+            <rect x="434" y="150" width="92" height="7" rx="3.5" fill="#fde68a"/>
+            <rect x="434" y="164" width="76" height="7" rx="3.5" fill="#e7e5e4"/>
+
+            <rect x="424" y="194" width="120" height="58" rx="10" fill="#ffffff" stroke="#c2593f" stroke-width="1.8"/>
+            <rect x="434" y="206" width="74" height="7" rx="3.5" fill="#fdf0ec"/>
+            <rect x="434" y="220" width="94" height="7" rx="3.5" fill="#f2c2b5"/>
+            <rect x="434" y="234" width="82" height="7" rx="3.5" fill="#e7e5e4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Core Architecture Section -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-stone-500 dark:text-zinc-400">CORE ARCHITECTURE</div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold">Built to stop scope creep before line one</h2>
           </div>
-          <div class="rounded-lg bg-[#0d0f13] border border-white/10 p-3">
-            <div class="text-[11px] font-mono-code text-amber-400 uppercase">Unclear</div>
-            <div id="countUnclear" class="text-xl font-bold text-white mt-0.5">0</div>
+          <button onclick="switchPage('guardrails')" class="text-xs font-semibold text-olive dark:text-emerald-400 hover:underline">
+            Explore 3-Step Guardrail Pipeline →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Pillar 1 -->
+          <div class="paper-card rounded-2xl p-6 space-y-4">
+            <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4 flex items-center justify-center h-36">
+              <svg viewBox="0 0 240 110" class="w-full h-full">
+                <rect x="24" y="14" width="192" height="82" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="1.6"/>
+                <rect x="40" y="32" width="110" height="16" rx="5" fill="#fef6e7" stroke="#d97706" stroke-width="1.4"/>
+                <text x="95" y="43" text-anchor="middle" font-size="8.5" font-weight="600" fill="#9a5b08">&ldquo;MAKE IT POP!&rdquo;</text>
+                <rect x="40" y="58" width="132" height="8" rx="4" fill="#e7e5e4"/>
+                <circle cx="182" cy="64" r="14" fill="#eef5ec" stroke="#4d6346" stroke-width="1.8"/>
+                <line x1="192" y1="74" x2="202" y2="84" stroke="#4d6346" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-olive dark:text-emerald-400">#1 // TRACEABILITY</div>
+            <h3 class="font-editorial text-xl font-semibold">Verbatim Source Citations</h3>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+              Every Confirmed or Unclear requirement links directly to an exact quote from the client&apos;s message—giving you an auditable trail before you start.
+            </p>
           </div>
-          <div class="rounded-lg bg-[#0d0f13] border border-white/10 p-3">
-            <div class="text-[11px] font-mono-code text-rose-400 uppercase">Missing (TBC)</div>
-            <div id="countMissing" class="text-xl font-bold text-white mt-0.5">0</div>
+
+          <!-- Pillar 2 -->
+          <div class="paper-card rounded-2xl p-6 space-y-4">
+            <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4 flex items-center justify-center h-36">
+              <svg viewBox="0 0 240 110" class="w-full h-full">
+                <rect x="24" y="14" width="192" height="82" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="1.6"/>
+                <polygon points="62,32 44,66 80,66" fill="#fef6e7" stroke="#d97706" stroke-width="1.8"/>
+                <text x="62" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#9a5b08">!</text>
+                <rect x="96" y="30" width="102" height="20" rx="6" fill="#fef6e7" stroke="#f5d699"/>
+                <text x="147" y="43" text-anchor="middle" font-size="8" font-weight="600" fill="#9a5b08">VAGUE BUZZWORD</text>
+                <rect x="96" y="56" width="102" height="20" rx="6" fill="#fdf0ec" stroke="#f2c2b5"/>
+                <text x="147" y="69" text-anchor="middle" font-size="8" font-weight="600" fill="#9a3822">SCOPE CONFLICT</text>
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-mustard">#2 // RISK DETECTION</div>
+            <h3 class="font-editorial text-xl font-semibold">Buzzword &amp; Conflict Scan</h3>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+              Automatically flags subjective words (&ldquo;modern&rdquo;, &ldquo;pop&rdquo;, &ldquo;ASAP&rdquo;) and catches impossible past dates or architectural contradictions early.
+            </p>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="paper-card rounded-2xl p-6 space-y-4">
+            <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4 flex items-center justify-center h-36">
+              <svg viewBox="0 0 240 110" class="w-full h-full">
+                <rect x="24" y="14" width="192" height="82" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="1.6"/>
+                <path d="M58 32 L78 40 L78 58 C78 70 68 77 58 80 C48 77 38 70 38 58 L38 40 Z" fill="#eef5ec" stroke="#4d6346" stroke-width="1.8"/>
+                <path d="M53 56 L56.5 60 L64 52" stroke="#2f4b29" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <rect x="94" y="34" width="104" height="16" rx="5" fill="#f5f5f4"/>
+                <text x="146" y="45" text-anchor="middle" font-size="8" font-weight="600" fill="#57534e">Unstated Budget</text>
+                <rect x="94" y="56" width="104" height="18" rx="5" fill="#fdf0ec" stroke="#c2593f" stroke-width="1.3"/>
+                <text x="146" y="68" text-anchor="middle" font-size="8" font-weight="700" fill="#9a3822">TO BE CONFIRMED</text>
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-terracotta">#3 // ZERO ASSUMPTION</div>
+            <h3 class="font-editorial text-xl font-semibold">Strict &ldquo;TBC&rdquo; Gatekeeping</h3>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+              Never guesses missing budgets, deadlines, or tech stacks. Every unstated field is locked as <strong>To be confirmed</strong> with a ready-to-send client question.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ready to Audit CTA Card -->
+      <div class="paper-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-[11px] font-mono-code uppercase tracking-wider text-stone-400">READY TO AUDIT</div>
+          <h2 class="font-editorial text-2xl font-semibold">Test BriefReady with real presets or your own client message</h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400">
+            Runs offline with the deterministic local guardrail engine or connects to Gemini 2.5 Flash.
+          </p>
+        </div>
+        <button onclick="switchPage('workspace')" class="px-5 py-2.5 rounded-xl bg-olive hover:opacity-95 text-white font-semibold text-sm whitespace-nowrap transition">
+          Launch Clarity Workspace →
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: CLARITY WORKSPACE -->
+    <section id="page-workspace" class="page-view hidden space-y-6">
+      <!-- Workspace Header & Presets -->
+      <div class="paper-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-[11px] font-mono-code uppercase tracking-wider text-olive dark:text-emerald-400 font-semibold">
+          PRE-BUILD CLARITY GATE
+        </div>
+        <div class="text-xs text-stone-500 dark:text-zinc-400 font-mono-code">
+          Paste raw chats/emails • Test online • Zero Assumption
+        </div>
+        <h1 class="font-editorial text-2xl sm:text-4xl font-semibold">Interactive Pre-Build Clarity Workspace</h1>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs font-mono-code uppercase tracking-wider text-stone-500 dark:text-zinc-400 mr-1">Judge Test Presets:</span>
+          <button onclick="loadPreset('vague')" class="text-xs font-medium px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition">
+            1. Vague Client Chat
+          </button>
+          <button onclick="loadPreset('clear')" class="text-xs font-medium px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition">
+            2. Clear Project Email
+          </button>
+          <button onclick="loadPreset('flawed')" class="text-xs font-medium px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition">
+            3. Flawed / Contradictory
+          </button>
+        </div>
+
+        <!-- Mini Pipeline Preview Bar -->
+        <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-3 flex items-center justify-center">
+          <svg viewBox="0 0 380 68" class="w-full max-w-md h-auto">
+            <rect x="8" y="10" width="118" height="48" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+            <rect x="18" y="20" width="76" height="7" rx="3.5" fill="#fde68a"/>
+            <rect x="18" y="33" width="96" height="6" rx="3" fill="#e7e5e4"/>
+            <rect x="18" y="44" width="64" height="6" rx="3" fill="#fdf0ec"/>
+
+            <path d="M134 34 H168" stroke="#4d6346" stroke-width="2"/>
+            <polygon points="168,29 177,34 168,39" fill="#4d6346"/>
+
+            <rect x="184" y="10" width="188" height="48" rx="8" fill="#ffffff" stroke="#4d6346" stroke-width="1.5"/>
+            <rect x="196" y="19" width="82" height="7" rx="3.5" fill="#eef5ec"/>
+            <rect x="196" y="31" width="110" height="7" rx="3.5" fill="#fef6e7"/>
+            <rect x="196" y="43" width="96" height="7" rx="3.5" fill="#fdf0ec"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Two-Column Interactive Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- Left Column: Raw Input & Source Highlighting -->
+        <div class="lg:col-span-5 paper-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono-code uppercase tracking-wider text-stone-400">STEP 01 // RAW INPUT</span>
+              <h2 class="font-editorial text-xl font-semibold">Client Request</h2>
+            </div>
+            <button onclick="clearAll()" class="text-xs font-medium text-stone-500 hover:text-stone-900 dark:hover:text-zinc-200 transition">
+              Clear
+            </button>
+          </div>
+
+          <textarea
+            id="rawInput"
+            rows="8"
+            placeholder="Paste a raw chat, WhatsApp message, or email request here..."
+            class="w-full rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:border-olive focus:outline-none p-4 text-sm leading-relaxed resize-y transition"
+          ></textarea>
+
+          <div id="validationError" class="hidden text-xs text-terracotta bg-terracotta/10 border border-terracotta/30 rounded-xl px-4 py-3"></div>
+
+          <button
+            id="analyzeBtn"
+            onclick="runAnalysis()"
+            class="w-full py-3 px-4 rounded-xl bg-olive hover:opacity-95 text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+          >
+            <span>Run Pre-Build Clarity Check</span>
+            <span class="font-mono-code text-xs">→</span>
+          </button>
+
+          <!-- Source Highlight Box -->
+          <div class="border-t border-stone-200 dark:border-zinc-800 pt-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono-code uppercase tracking-wider text-stone-600 dark:text-zinc-400 font-semibold">
+                Source Citation &amp; Flag Scan
+              </span>
+              <span id="flagCountBadge" class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full status-unclear">
+                0 flags
+              </span>
+            </div>
+            <div id="highlightedSource" class="rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-4 text-xs leading-relaxed min-h-[110px] whitespace-pre-wrap">
+              Paste a request and click "Run Pre-Build Clarity Check" to inspect verbatim source highlights and ambiguous terms.
+            </div>
           </div>
         </div>
 
-        <!-- Issue & Contradiction Alerts -->
-        <div id="issueFlagsContainer" class="hidden rounded-lg bg-rose-950/30 border border-rose-500/35 p-3.5">
-          <div class="text-xs font-mono-code font-semibold text-rose-300 uppercase tracking-wider mb-1.5">
-            ⚠ Logic, Contradiction & Vague-Term Flags
-          </div>
-          <ul id="issueFlagsList" class="list-disc list-inside text-xs text-rose-200 space-y-1"></ul>
-        </div>
+        <!-- Right Column: Structured Brief, Deliverables & Questions -->
+        <div class="lg:col-span-7 paper-card rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="space-y-3 border-b border-stone-200 dark:border-zinc-800 pb-4">
+            <div>
+              <span class="text-[11px] font-mono-code uppercase tracking-wider text-stone-400">STEP 02 // STRUCTURED REPORT</span>
+              <h2 class="font-editorial text-xl font-semibold">Verified Brief &amp; Guardrail Output</h2>
+            </div>
 
-        <!-- Requirements Breakdown Table (Inline Editable) -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-mono-code uppercase tracking-wider text-zinc-300 font-semibold">
-              1. Extracted Scope & Citations <span class="text-zinc-500 font-normal">(Click any value to edit inline)</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="copySection('brief')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition">
+                Copy Brief
+              </button>
+              <button onclick="copySection('questions')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition">
+                Copy Questions
+              </button>
+              <button onclick="copySection('markdown')" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-95 transition">
+                Copy Full Markdown
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Summary Strip -->
+          <div class="grid grid-cols-3 gap-3.5">
+            <div class="rounded-xl p-4 status-confirmed">
+              <div class="text-[11px] font-mono-code uppercase font-semibold">Confirmed</div>
+              <div id="countConfirmed" class="text-2xl font-bold mt-1">0</div>
+            </div>
+            <div class="rounded-xl p-4 status-unclear">
+              <div class="text-[11px] font-mono-code uppercase font-semibold">Unclear</div>
+              <div id="countUnclear" class="text-2xl font-bold mt-1">0</div>
+            </div>
+            <div class="rounded-xl p-4 status-missing">
+              <div class="text-[11px] font-mono-code uppercase font-semibold">Missing (TBC)</div>
+              <div id="countMissing" class="text-2xl font-bold mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Contradictions & Issue Flags -->
+          <div id="issueFlagsContainer" class="hidden rounded-xl p-4 status-missing">
+            <div class="text-xs font-mono-code font-semibold uppercase tracking-wider mb-1.5">
+              ⚠ Logic, Contradiction &amp; Vague-Term Flags
+            </div>
+            <ul id="issueFlagsList" class="list-disc list-inside text-xs space-y-1"></ul>
+          </div>
+
+          <!-- Scope & Citations Table -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-mono-code uppercase tracking-wider text-stone-700 dark:text-zinc-300 font-semibold">
+              1. Extracted Scope &amp; Citations <span class="text-stone-400 font-normal">(Click any value to edit inline)</span>
             </h3>
+            <div class="overflow-x-auto rounded-xl border border-stone-200 dark:border-zinc-800">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-stone-50 dark:bg-zinc-900 border-b border-stone-200 dark:border-zinc-800 text-stone-600 dark:text-zinc-400 font-mono-code uppercase text-[11px]">
+                    <th class="py-3 px-3.5">Requirement</th>
+                    <th class="py-3 px-3.5">Extracted Value</th>
+                    <th class="py-3 px-3.5">Status</th>
+                    <th class="py-3 px-3.5">Source Citation</th>
+                  </tr>
+                </thead>
+                <tbody id="requirementsBody" class="divide-y divide-stone-100 dark:divide-zinc-800 bg-white dark:bg-zinc-950/40">
+                  <tr>
+                    <td colspan="4" class="py-6 px-4 text-center text-stone-400">
+                      No brief generated yet. Select a preset or paste a request on the left.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="overflow-x-auto rounded-lg border border-white/10">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-white/[0.04] border-b border-white/10 text-zinc-400 font-mono-code uppercase text-[11px]">
-                  <th class="py-2.5 px-3">Requirement</th>
-                  <th class="py-2.5 px-3">Extracted Value</th>
-                  <th class="py-2.5 px-3">Status</th>
-                  <th class="py-2.5 px-3">Source Citation</th>
-                </tr>
-              </thead>
-              <tbody id="requirementsBody" class="divide-y divide-white/10 bg-[#0d0f13]">
-                <tr>
-                  <td colspan="4" class="py-6 px-4 text-center text-zinc-500">
-                    No brief generated yet. Select a preset or paste a request on the left.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+
+          <!-- Deliverables & Client Questions -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-stone-50 dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-mono-code uppercase tracking-wider font-semibold">2. Deliverables Checklist</h3>
+                <button onclick="addDeliverable()" class="text-xs font-medium text-olive dark:text-emerald-400 hover:underline">+ Add</button>
+              </div>
+              <ul id="deliverablesList" class="space-y-2.5 text-xs">
+                <li class="text-stone-400">Deliverables will appear here...</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-stone-50 dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-mono-code uppercase tracking-wider font-semibold">3. Prioritized Client Questions</h3>
+                <button onclick="addQuestion()" class="text-xs font-medium text-olive dark:text-emerald-400 hover:underline">+ Add</button>
+              </div>
+              <ol id="questionsList" class="list-decimal list-inside space-y-2.5 text-xs">
+                <li class="text-stone-400 list-none">Follow-up questions will appear here...</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: HOW GUARDRAILS WORK -->
+    <section id="page-guardrails" class="page-view hidden space-y-8">
+      <div class="paper-card rounded-3xl p-6 sm:p-10 space-y-3">
+        <span class="text-xs font-mono-code uppercase tracking-wider text-olive dark:text-emerald-400 font-semibold">
+          ZERO-ASSUMPTION ARCHITECTURE
+        </span>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold max-w-2xl">
+          How BriefReady protects developers from hidden assumptions
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-300 leading-relaxed max-w-3xl">
+          Standard AI chat assistants fill in missing details silently to sound helpful. BriefReady runs a 3-step verification pipeline—working offline via deterministic rules or live via Gemini 2.5 Flash structured JSON schemas.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Step A -->
+        <div class="paper-card rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="inline-block text-[11px] font-mono-code uppercase tracking-wider px-3 py-1 rounded-full status-confirmed font-semibold">
+            STEP A // VERBATIM CITATION EXTRACTION
+          </div>
+          <h2 class="font-editorial text-2xl font-semibold">Every confirmed fact must prove where it came from</h2>
+          <p class="text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+            Before any item is marked <strong>Confirmed</strong>, BriefReady extracts the exact substring from the client&apos;s raw text. Whether using Gemini 2.5 Flash (at temperature 0.1 with strict JSON schema enforcement) or the local rule engine, no requirement can exist without a source quote.
+          </p>
+          <ul class="text-xs sm:text-sm text-stone-700 dark:text-zinc-300 space-y-1.5">
+            <li>✓ Prevents invented scope or assumed tech stacks</li>
+            <li>✓ Instant source-highlighting in the scan box</li>
+          </ul>
+          <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4">
+            <svg viewBox="0 0 380 96" class="w-full max-w-lg mx-auto h-auto">
+              <rect x="12" y="14" width="144" height="68" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.5"/>
+              <rect x="24" y="28" width="120" height="12" rx="4" fill="#e7e5e4"/>
+              <rect x="24" y="48" width="96" height="14" rx="4" fill="#eef5ec" stroke="#4d6346" stroke-width="1.2"/>
+              <path d="M164 48 H206" stroke="#4d6346" stroke-width="2"/>
+              <polygon points="206,43 215,48 206,53" fill="#4d6346"/>
+              <rect x="222" y="16" width="146" height="28" rx="6" fill="#eef5ec" stroke="#4d6346" stroke-width="1.4"/>
+              <text x="295" y="34" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2f4b29">Fact + Exact Quote</text>
+              <rect x="222" y="52" width="146" height="28" rx="6" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.4"/>
+              <text x="295" y="70" text-anchor="middle" font-size="8.5" font-weight="600" fill="#57534e">Auditable Citation</text>
+            </svg>
           </div>
         </div>
 
-        <!-- Deliverables Checklist & Client Follow-Up Questions -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Deliverables -->
-          <div class="rounded-lg bg-[#0d0f13] border border-white/10 p-3.5">
-            <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-xs font-mono-code uppercase tracking-wider text-zinc-300 font-semibold">2. Deliverables Checklist</h3>
-              <button onclick="addDeliverable()" class="text-[11px] text-zinc-400 hover:text-white">+ Add</button>
-            </div>
-            <ul id="deliverablesList" class="space-y-2 text-xs text-zinc-300">
-              <li class="text-zinc-500">Deliverables will appear here...</li>
-            </ul>
+        <!-- Step B -->
+        <div class="paper-card rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="inline-block text-[11px] font-mono-code uppercase tracking-wider px-3 py-1 rounded-full status-unclear font-semibold">
+            STEP B // VAGUE-TERM &amp; CONTRADICTION DETECTION
           </div>
+          <h2 class="font-editorial text-2xl font-semibold">Subjective buzzwords and impossible specs get flagged immediately</h2>
+          <p class="text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+            Phrases like &ldquo;modern&rdquo;, &ldquo;simple&rdquo;, &ldquo;budget-friendly&rdquo;, and &ldquo;ASAP&rdquo; mean different things to clients and builders. BriefReady isolates them as <strong>Unclear</strong> and scans for logical impossibilities—such as past deadlines or asking for user login and Razorpay checkout on a static HTML page.
+          </p>
+          <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4">
+            <svg viewBox="0 0 380 96" class="w-full max-w-lg mx-auto h-auto">
+              <rect x="14" y="14" width="150" height="68" rx="8" fill="#ffffff" stroke="#c2593f" stroke-width="1.5"/>
+              <rect x="26" y="28" width="126" height="14" rx="4" fill="#fdf0ec"/>
+              <text x="89" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#9a3822">Razorpay + Login</text>
+              <rect x="26" y="50" width="126" height="18" rx="4" fill="#fef6e7"/>
+              <text x="89" y="62" text-anchor="middle" font-size="8" font-weight="600" fill="#9a5b08">&ldquo;ASAP&rdquo; • &ldquo;Simple&rdquo;</text>
 
-          <!-- Prioritized Client Follow-Up Questions -->
-          <div class="rounded-lg bg-[#0d0f13] border border-white/10 p-3.5">
-            <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-xs font-mono-code uppercase tracking-wider text-zinc-300 font-semibold">3. Prioritized Client Questions</h3>
-              <button onclick="addQuestion()" class="text-[11px] text-zinc-400 hover:text-white">+ Add</button>
-            </div>
-            <ol id="questionsList" class="list-decimal list-inside space-y-2 text-xs text-zinc-300">
-              <li class="text-zinc-500 list-none">Follow-up questions will appear here...</li>
-            </ol>
+              <circle cx="190" cy="48" r="13" fill="#fef6e7" stroke="#d97706" stroke-width="1.8"/>
+              <text x="190" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#9a5b08">!</text>
+
+              <rect x="216" y="14" width="150" height="68" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+              <rect x="228" y="28" width="126" height="16" rx="4" fill="#fef6e7"/>
+              <text x="291" y="39" text-anchor="middle" font-size="8" font-weight="700" fill="#9a5b08">Flagged for Review</text>
+              <rect x="228" y="52" width="126" height="16" rx="4" fill="#fdf0ec"/>
+              <text x="291" y="63" text-anchor="middle" font-size="8" font-weight="700" fill="#9a3822">Conflict Warning</text>
+            </svg>
           </div>
         </div>
 
-      </section>
-    </div>
+        <!-- Step C -->
+        <div class="paper-card rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="inline-block text-[11px] font-mono-code uppercase tracking-wider px-3 py-1 rounded-full status-missing font-semibold">
+            STEP C // ZERO-ASSUMPTION &ldquo;TO BE CONFIRMED&rdquo; GATEKEEPING
+          </div>
+          <h2 class="font-editorial text-2xl font-semibold">Unstated details stay locked as &ldquo;To be confirmed&rdquo;</h2>
+          <p class="text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+            If a client omits budget, launch deadline, page count, or brand assets, BriefReady refuses to guess. Every missing requirement is labeled <strong>Missing</strong> with value <strong>To be confirmed</strong> and a prioritized follow-up question is added to your client checklist.
+          </p>
+          <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4">
+            <svg viewBox="0 0 380 96" class="w-full max-w-lg mx-auto h-auto">
+              <path d="M58 20 L82 30 L82 54 C82 68 70 76 58 80 C46 76 34 68 34 54 L34 30 Z" fill="#eef5ec" stroke="#4d6346" stroke-width="1.8"/>
+              <path d="M52 50 L56 54 L65 45" stroke="#2f4b29" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M92 50 H126" stroke="#57534e" stroke-width="1.8"/>
+              <polygon points="126,45 135,50 126,55" fill="#57534e"/>
+              <rect x="144" y="16" width="220" height="68" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.5"/>
+              <rect x="156" y="26" width="196" height="16" rx="4" fill="#fdf0ec"/>
+              <text x="254" y="37" text-anchor="middle" font-size="8" font-weight="700" fill="#9a3822">Budget: To be confirmed [Missing]</text>
+              <rect x="156" y="48" width="196" height="24" rx="5" fill="#18181b"/>
+              <text x="254" y="63" text-anchor="middle" font-size="8" font-weight="600" fill="#fafaf9">Client Question Added Automatically</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Footer Governance Disclosure -->
-    <footer class="mt-8 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
-      <div>Built by <strong class="text-zinc-300">Komal Kumari</strong> • Team <strong class="text-zinc-300">SoloBrief</strong> (CodeEncoders India 2026)</div>
-      <div>AI & Tooling Disclosure: Structured JSON extraction powered by Gemini API with deterministic zero-assumption guardrails.</div>
+    <!-- PAGE 4: EXAMPLES & TEMPLATES -->
+    <section id="page-examples" class="page-view hidden space-y-8">
+      <div class="paper-card rounded-3xl p-6 sm:p-10 space-y-3">
+        <span class="text-xs font-mono-code uppercase tracking-wider text-olive dark:text-emerald-400 font-semibold">
+          SCENARIO GALLERY &amp; TEMPLATES
+        </span>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold max-w-2xl">
+          See how BriefReady audits real client requests
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-300 max-w-2xl">
+          Inspect three realistic test cases—from vague chats to well-scoped emails and contradictory briefs—or click <strong>Open in Workspace</strong> to test them live.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Preset 1 -->
+        <div class="paper-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4 h-36 flex items-center justify-center">
+              <svg viewBox="0 0 240 105" class="w-full h-full">
+                <rect x="24" y="34" width="68" height="48" rx="4" fill="#ffffff" stroke="#18181b" stroke-width="1.6"/>
+                <polygon points="18,36 58,16 98,36" fill="#c2593f" stroke="#18181b" stroke-width="1.6"/>
+                <rect x="112" y="18" width="104" height="20" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="1.4"/>
+                <text x="164" y="31" text-anchor="middle" font-size="8" font-weight="600" fill="#18181b">&ldquo;ASAP&rdquo;</text>
+                <rect x="112" y="43" width="104" height="20" rx="10" fill="#fef6e7" stroke="#d97706" stroke-width="1.4"/>
+                <text x="164" y="56" text-anchor="middle" font-size="8" font-weight="600" fill="#9a5b08">&ldquo;Make it pop&rdquo;</text>
+                <rect x="112" y="68" width="104" height="20" rx="10" fill="#fdf0ec" stroke="#c2593f" stroke-width="1.4"/>
+                <text x="164" y="81" text-anchor="middle" font-size="8" font-weight="600" fill="#9a3822">Budget: TBC</text>
+              </svg>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full status-unclear font-semibold">PRESET #1</span>
+              <span class="text-[11px] font-mono-code text-stone-400">High Ambiguity</span>
+            </div>
+            <h2 class="font-editorial text-xl font-semibold">Vague Bakery Chat</h2>
+            <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed font-mono-code bg-stone-50 dark:bg-zinc-900 p-3.5 rounded-xl border border-stone-200 dark:border-zinc-800">
+              &ldquo;Hey! Need a modern, simple website for my bakery ASAP. Make the colors pop and add a contact form. Let&apos;s keep it budget-friendly.&rdquo;
+            </p>
+          </div>
+          <button onclick="openPresetInWorkspace('vague')" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:opacity-95 text-white text-xs font-semibold transition">
+            Open in Workspace →
+          </button>
+        </div>
+
+        <!-- Preset 2 -->
+        <div class="paper-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4 h-36 flex items-center justify-center">
+              <svg viewBox="0 0 240 105" class="w-full h-full">
+                <rect x="26" y="18" width="188" height="68" rx="10" fill="#ffffff" stroke="#4d6346" stroke-width="1.6"/>
+                <circle cx="52" cy="40" r="8" fill="#18181b"/>
+                <circle cx="74" cy="40" r="8" fill="#f59e0b"/>
+                <rect x="94" y="34" width="104" height="12" rx="4" fill="#eef5ec"/>
+                <text x="146" y="43" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2f4b29">3 Pages • Next.js</text>
+                <rect x="40" y="58" width="80" height="18" rx="5" fill="#f5f5f4"/>
+                <text x="80" y="70" text-anchor="middle" font-size="7.5" font-weight="600" fill="#18181b">₹25,000 Fixed</text>
+                <rect x="130" y="58" width="72" height="18" rx="5" fill="#eef5ec"/>
+                <text x="166" y="70" text-anchor="middle" font-size="7.5" font-weight="600" fill="#2f4b29">Dec 20, 2026</text>
+              </svg>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full status-confirmed font-semibold">PRESET #2</span>
+              <span class="text-[11px] font-mono-code text-stone-400">Build-Ready</span>
+            </div>
+            <h2 class="font-editorial text-xl font-semibold">Clear Portfolio Email</h2>
+            <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed font-mono-code bg-stone-50 dark:bg-zinc-900 p-3.5 rounded-xl border border-stone-200 dark:border-zinc-800">
+              &ldquo;Build a 3-page portfolio site (Home, Projects, Contact) for Maya Studio in Next.js + Tailwind. Brand colors: #111827 and #F59E0B. Copy and project images are in our shared Drive folder. Launch deadline: Dec 20, 2026. Fixed budget: ₹25,000.&rdquo;
+            </p>
+          </div>
+          <button onclick="openPresetInWorkspace('clear')" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:opacity-95 text-white text-xs font-semibold transition">
+            Open in Workspace →
+          </button>
+        </div>
+
+        <!-- Preset 3 -->
+        <div class="paper-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="rounded-xl bg-[#f7f4ee] border border-stone-200 dark:border-zinc-800 p-4 h-36 flex items-center justify-center">
+              <svg viewBox="0 0 240 105" class="w-full h-full">
+                <rect x="24" y="20" width="80" height="64" rx="8" fill="#ffffff" stroke="#c2593f" stroke-width="1.5"/>
+                <text x="64" y="38" text-anchor="middle" font-size="7.5" font-weight="700" fill="#18181b">Razorpay + Login</text>
+                <text x="64" y="50" text-anchor="middle" font-size="7" fill="#57534e">500 Products</text>
+                <rect x="36" y="60" width="56" height="14" rx="4" fill="#fdf0ec"/>
+                <text x="64" y="70" text-anchor="middle" font-size="7" font-weight="700" fill="#9a3822">Needs Backend</text>
+
+                <text x="120" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#c2593f">⚡</text>
+
+                <rect x="136" y="20" width="80" height="64" rx="8" fill="#ffffff" stroke="#c2593f" stroke-width="1.5"/>
+                <text x="176" y="38" text-anchor="middle" font-size="7.5" font-weight="700" fill="#18181b">Static HTML</text>
+                <text x="176" y="50" text-anchor="middle" font-size="7" fill="#57534e">No backend</text>
+                <rect x="148" y="60" width="56" height="14" rx="4" fill="#fdf0ec"/>
+                <text x="176" y="70" text-anchor="middle" font-size="7" font-weight="700" fill="#9a3822">Past Date</text>
+              </svg>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full status-missing font-semibold">PRESET #3</span>
+              <span class="text-[11px] font-mono-code text-stone-400">Contradictory</span>
+            </div>
+            <h2 class="font-editorial text-xl font-semibold">Flawed E-Commerce Brief</h2>
+            <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed font-mono-code bg-stone-50 dark:bg-zinc-900 p-3.5 rounded-xl border border-stone-200 dark:border-zinc-800">
+              &ldquo;We need a full e-commerce store with Razorpay checkout, user login, and 500 product listings. Keep it a single static HTML page with no backend. Deadline: yesterday (Dec 9, 2026).&rdquo;
+            </p>
+          </div>
+          <button onclick="openPresetInWorkspace('flawed')" class="w-full py-2.5 px-4 rounded-xl bg-olive hover:opacity-95 text-white text-xs font-semibold transition">
+            Open in Workspace →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-12 pt-6 border-t border-stone-200 dark:border-zinc-800 space-y-2 text-xs text-stone-500 dark:text-zinc-400">
+      <div>Built by <strong class="text-stone-800 dark:text-zinc-200">Komal Kumari</strong> • Team <strong class="text-stone-800 dark:text-zinc-200">SoloBrief</strong> (CodeEncoders India 2026)</div>
+      <div>AI &amp; Tooling Disclosure: Structured JSON extraction powered by Gemini API with deterministic zero-assumption guardrails.</div>
     </footer>
   </main>
 
   <!-- Gemini API Key Modal -->
-  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-xl max-w-md w-full p-5 border border-white/20">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold text-white">Configure Gemini API Key</h3>
-        <button onclick="closeApiModal()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="paper-card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-editorial text-lg font-semibold">Configure Gemini API Key</h3>
+        <button onclick="closeApiModal()" class="text-stone-400 hover:text-stone-900 dark:hover:text-zinc-100 text-sm">✕</button>
       </div>
-      <p class="text-xs text-zinc-400 leading-relaxed mb-3">
-        Enter a Google Gemini API key (<code class="text-zinc-200">gemini-2.5-flash</code>) for live LLM structured schema extraction. Leave empty to use the built-in zero-assumption local guardrail engine. Keys stay in your browser session only.
+      <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">
+        Enter a Google Gemini API key (<code class="font-mono-code">gemini-2.5-flash</code>) for live structured schema extraction. Leave empty to use the local zero-assumption guardrail engine. Keys remain in your browser session only.
       </p>
       <input
         id="apiKeyInput"
         type="password"
         placeholder="AIzaSy..."
-        class="w-full rounded-lg bg-[#0d0f13] border border-white/15 px-3 py-2 text-xs text-white focus:border-white focus:outline-none mb-4 font-mono-code"
+        class="w-full rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 px-3.5 py-2.5 text-xs focus:border-olive focus:outline-none font-mono-code"
       />
       <div class="flex justify-end gap-2">
-        <button onclick="clearApiKey()" class="text-xs px-3 py-1.5 rounded-md bg-zinc-900 text-zinc-300 border border-white/10">Use Local Mode</button>
-        <button onclick="saveApiKey()" class="text-xs px-3.5 py-1.5 rounded-md bg-white text-black font-semibold">Save Key</button>
+        <button onclick="clearApiKey()" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-stone-100 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700">Use Local Mode</button>
+        <button onclick="saveApiKey()" class="text-xs font-semibold px-4 py-2 rounded-lg bg-olive text-white">Save Key</button>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-white text-black text-xs font-medium px-4 py-2.5 rounded-lg shadow-xl"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
     const PRESETS = {
@@ -362,6 +832,39 @@ RULES:
       required: ["requirements", "deliverables", "issueFlags", "clientQuestions"]
     };
 
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === pageId;
+        btn.className = active
+          ? "nav-btn text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-olive text-white whitespace-nowrap transition"
+          : "nav-btn text-xs font-medium px-3.5 py-1.5 rounded-lg text-stone-600 dark:text-zinc-400 hover:text-stone-950 dark:hover:text-zinc-100 whitespace-nowrap transition";
+      });
+    }
+
+    function openPresetInWorkspace(key) {
+      switchPage('workspace');
+      loadPreset(key);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('briefready_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('briefready_theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+      }
+    }
+
     function getApiKey() {
       return sessionStorage.getItem("briefready_gemini_key") || "";
     }
@@ -371,10 +874,10 @@ RULES:
       const dot = document.getElementById("engineDot");
       const label = document.getElementById("engineLabel");
       if (hasKey) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
         label.textContent = "Gemini 2.5 Flash Live";
       } else {
-        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        dot.className = "w-2 h-2 rounded-full bg-mustard";
         label.textContent = "Local Guardrail Mode";
       }
     }
@@ -413,7 +916,7 @@ RULES:
     function clearAll() {
       document.getElementById("rawInput").value = "";
       document.getElementById("validationError").classList.add("hidden");
-      document.getElementById("highlightedSource").textContent = "Paste a request and click \"Run Pre-Build Clarity Check\" to inspect verbatim source highlights and ambiguous terms.";
+      document.getElementById("highlightedSource").textContent = 'Paste a request and click "Run Pre-Build Clarity Check" to inspect verbatim source highlights and ambiguous terms.';
       document.getElementById("flagCountBadge").textContent = "0 flags";
       currentState = { requirements: [], deliverables: [], issueFlags: [], clientQuestions: [] };
       renderAll("");
@@ -488,13 +991,11 @@ RULES:
     }
 
     function analyzeLocally(text) {
-      const lower = text.toLowerCase();
       const requirements = [];
       const deliverables = [];
       const issueFlags = [];
       const clientQuestions = [];
 
-      // 1. Project Type Detection
       const projectMatch = text.match(/(portfolio site|e-commerce store|landing page|website|web app|mobile app)/i);
       if (projectMatch) {
         requirements.push({
@@ -514,7 +1015,6 @@ RULES:
         clientQuestions.push("What exact type of product or website are we building?");
       }
 
-      // 2. Pages / Scope Detection
       const pageMatch = text.match(/(\d+-page[^,.]*|\([^)]+\)|contact form|razorpay checkout|user login|\d+\s+product listings)/gi);
       if (pageMatch) {
         pageMatch.forEach(item => {
@@ -536,7 +1036,6 @@ RULES:
         clientQuestions.push("Which specific pages and functional features are required for v1?");
       }
 
-      // 3. Tech Stack / Brand Assets
       const techMatch = text.match(/(Next\.js \+ Tailwind|static HTML page|React|WordPress|#[0-9a-fA-F]{6}|shared Drive folder)/gi);
       if (techMatch) {
         techMatch.forEach(t => {
@@ -557,7 +1056,6 @@ RULES:
         clientQuestions.push("Do you have brand colors, copy, images, or a preferred tech stack ready?");
       }
 
-      // 4. Budget Check
       const budgetMatch = text.match(/(₹\s?[\d,]+|\$\s?[\d,]+|fixed budget:\s*[^.]+)/i);
       if (budgetMatch) {
         requirements.push({
@@ -576,7 +1074,6 @@ RULES:
         clientQuestions.push("What is the approved budget range for this project?");
       }
 
-      // 5. Deadline Check
       const deadlineMatch = text.match(/(deadline:\s*[^.]+|dec\s+\d+,\s*\d{4}|by\s+[a-z]+\s+\d+)/i);
       if (deadlineMatch) {
         const isPast = /yesterday|dec 9, 2026/i.test(deadlineMatch[0]);
@@ -600,7 +1097,6 @@ RULES:
         clientQuestions.push("What is your target launch date or milestone timeline?");
       }
 
-      // 6. Vague Buzzword Scanner
       const vagueTerms = ["modern", "simple", "asap", "pop", "budget-friendly", "clean", "fast"];
       vagueTerms.forEach(term => {
         const regex = new RegExp(`\\b${term}\\b`, "i");
@@ -620,7 +1116,6 @@ RULES:
         clientQuestions.push("Could you share 1–2 reference websites or concrete examples for the visual style and timeline?");
       }
 
-      // 7. Contradiction Detection
       if (/e-commerce|checkout|user login/i.test(text) && /static html page|no backend/i.test(text)) {
         issueFlags.push("Architectural contradiction: E-commerce checkout, user login, and 500 listings require a backend/database and cannot run purely as a static HTML page.");
         clientQuestions.push("To support user login, checkout, and 500 products, may we include a backend/headless commerce setup?");
@@ -634,7 +1129,6 @@ RULES:
     }
 
     function renderAll(rawText) {
-      // Counts
       const confirmed = currentState.requirements.filter(r => r.status === "Confirmed").length;
       const unclear = currentState.requirements.filter(r => r.status === "Unclear").length;
       const missing = currentState.requirements.filter(r => r.status === "Missing").length;
@@ -643,7 +1137,6 @@ RULES:
       document.getElementById("countUnclear").textContent = unclear;
       document.getElementById("countMissing").textContent = missing;
 
-      // Issue Flags
       const flagsBox = document.getElementById("issueFlagsContainer");
       const flagsList = document.getElementById("issueFlagsList");
       if (currentState.issueFlags.length > 0) {
@@ -654,61 +1147,57 @@ RULES:
         flagsList.innerHTML = "";
       }
 
-      // Highlight Source Citations
       renderSourceHighlights(rawText);
 
-      // Requirements Table
       const tbody = document.getElementById("requirementsBody");
       if (currentState.requirements.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-zinc-500">No brief generated yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-stone-400">No brief generated yet.</td></tr>`;
       } else {
         tbody.innerHTML = currentState.requirements.map((item, idx) => {
           const badgeClass =
             item.status === "Confirmed" ? "status-confirmed" :
             item.status === "Unclear" ? "status-unclear" : "status-missing";
           const citationHtml = item.citation
-            ? `<span class="font-mono-code text-[11px] text-zinc-300 bg-white/5 px-1.5 py-0.5 rounded">"${escapeHtml(item.citation)}"</span>`
-            : `<span class="text-zinc-600 italic">No source text</span>`;
+            ? `<span class="font-mono-code text-[11px] bg-stone-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">"${escapeHtml(item.citation)}"</span>`
+            : `<span class="text-stone-400 italic">No source text</span>`;
 
           return `
-            <tr class="hover:bg-white/[0.02]">
-              <td class="py-2.5 px-3 font-medium text-zinc-200 align-top">${escapeHtml(item.field)}</td>
-              <td class="py-2.5 px-3 text-white align-top">
+            <tr class="hover:bg-stone-50/80 dark:hover:bg-zinc-900/50">
+              <td class="py-2.5 px-3.5 font-semibold align-top">${escapeHtml(item.field)}</td>
+              <td class="py-2.5 px-3.5 align-top">
                 <div contenteditable="true" onblur="updateReqValue(${idx}, this.innerText)" class="editable-cell px-1 py-0.5 rounded">
                   ${escapeHtml(item.value)}
                 </div>
               </td>
-              <td class="py-2.5 px-3 align-top whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono-code ${badgeClass}">${item.status}</span>
+              <td class="py-2.5 px-3.5 align-top whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono-code font-medium ${badgeClass}">${item.status}</span>
               </td>
-              <td class="py-2.5 px-3 align-top">${citationHtml}</td>
+              <td class="py-2.5 px-3.5 align-top">${citationHtml}</td>
             </tr>
           `;
         }).join("");
       }
 
-      // Deliverables
       const delList = document.getElementById("deliverablesList");
       if (currentState.deliverables.length === 0) {
-        delList.innerHTML = `<li class="text-zinc-500">Deliverables will appear here...</li>`;
+        delList.innerHTML = `<li class="text-stone-400">Deliverables will appear here...</li>`;
       } else {
         delList.innerHTML = currentState.deliverables.map((d, idx) => `
           <li class="flex items-start gap-2">
-            <input type="checkbox" ${d.done ? "checked" : ""} onchange="toggleDeliverable(${idx})" class="mt-0.5 accent-white cursor-pointer" />
-            <span contenteditable="true" onblur="updateDeliverableText(${idx}, this.innerText)" class="editable-cell flex-1 ${d.done ? "line-through text-zinc-500" : "text-zinc-200"}">
+            <input type="checkbox" ${d.done ? "checked" : ""} onchange="toggleDeliverable(${idx})" class="mt-0.5 accent-olive cursor-pointer" />
+            <span contenteditable="true" onblur="updateDeliverableText(${idx}, this.innerText)" class="editable-cell flex-1 ${d.done ? "line-through text-stone-400" : ""}">
               ${escapeHtml(d.text)}
             </span>
           </li>
         `).join("");
       }
 
-      // Client Questions
       const qList = document.getElementById("questionsList");
       if (currentState.clientQuestions.length === 0) {
-        qList.innerHTML = `<li class="text-zinc-500 list-none">No open questions — scope is complete.</li>`;
+        qList.innerHTML = `<li class="text-stone-400 list-none">No open questions — scope is complete.</li>`;
       } else {
         qList.innerHTML = currentState.clientQuestions.map((q, idx) => `
-          <li class="text-zinc-200 pl-1">
+          <li class="pl-1">
             <span contenteditable="true" onblur="updateQuestionText(${idx}, this.innerText)" class="editable-cell">
               ${escapeHtml(q)}
             </span>
@@ -738,7 +1227,6 @@ RULES:
       box.innerHTML = html;
     }
 
-    // Inline Editing Handlers
     function updateReqValue(idx, val) {
       if (currentState.requirements[idx]) {
         currentState.requirements[idx].value = val.trim();
@@ -774,7 +1262,6 @@ RULES:
       renderAll(document.getElementById("rawInput").value.trim());
     }
 
-    // Copy to Clipboard Functions
     function copySection(type) {
       if (currentState.requirements.length === 0) {
         showToast("Run a clarity check first");
@@ -835,7 +1322,8 @@ RULES:
       return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    // Initialize default view
+    initTheme();
+    switchPage('overview');
     updateEngineIndicator();
     loadPreset("vague");
   </script>
